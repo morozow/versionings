@@ -68,14 +68,14 @@ const BUMP_PRIORITY: Record<BumpLevel, number> = {
 
 /**
  * Determines the last version tag in the repository.
- * Uses `git tag --list "v*" --sort=-version:refSort`.
+ * Uses `git tag --list "v*" --sort=-version:refname`.
  * If no tags exist, falls back to `git rev-list --max-parents=0 HEAD`
  * to get the root commit SHA.
  * Returns null only if even rev-list fails (e.g. empty repo).
  */
 export async function findLastVersionTag(executor: Executor): Promise<string | null> {
   try {
-    const tagResult = await executor.run('git tag --list "v*" --sort=-version:refSort');
+    const tagResult = await executor.run('git tag --list "v*" --sort=-version:refname');
     if (tagResult.lines.length > 0) {
       return tagResult.lines[0];
     }
