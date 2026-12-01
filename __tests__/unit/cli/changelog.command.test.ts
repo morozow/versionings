@@ -28,7 +28,7 @@ const SAMPLE_GIT_LOG = buildGitLogOutput(SAMPLE_COMMITS);
 
 function createMockExecutor(overrides: Record<string, string | Error> = {}): Executor {
   const defaults: Record<string, string> = {
-    [`git tag --list "v*" --sort=-version:refSort`]: 'v1.0.0',
+    [`git tag --list "v*" --sort=-version:refname`]: 'v1.0.0',
     [`git log v1.0.0..HEAD --format="${GIT_LOG_FORMAT}"`]: SAMPLE_GIT_LOG,
   };
 
@@ -264,7 +264,7 @@ describe('changelog.command — prepend to existing file', () => {
 describe('changelog.command — no commits → NO_OPERATION (exit 8)', () => {
   test('throws VersioningsError with NO_OPERATION when no commits in range', async () => {
     const executor = createMockExecutor({
-      [`git tag --list "v*" --sort=-version:refSort`]: 'v1.0.0',
+      [`git tag --list "v*" --sort=-version:refname`]: 'v1.0.0',
       [`git log v1.0.0..HEAD --format="${GIT_LOG_FORMAT}"`]: '',
     });
     const deps = createDeps({ executor });
@@ -283,7 +283,7 @@ describe('changelog.command — no commits → NO_OPERATION (exit 8)', () => {
 
   test('throws NO_OPERATION when git log returns only whitespace', async () => {
     const executor = createMockExecutor({
-      [`git tag --list "v*" --sort=-version:refSort`]: 'v1.0.0',
+      [`git tag --list "v*" --sort=-version:refname`]: 'v1.0.0',
       [`git log v1.0.0..HEAD --format="${GIT_LOG_FORMAT}"`]: '   \n  \n  ',
     });
     const deps = createDeps({ executor });
@@ -324,7 +324,7 @@ describe('changelog.command — no tags fallback', () => {
   test('falls back to root commit range when no version tags exist', async () => {
     const rootHash = 'ddd4444444444444444444444444444444444444';
     const executor = createMockExecutor({
-      [`git tag --list "v*" --sort=-version:refSort`]: '',
+      [`git tag --list "v*" --sort=-version:refname`]: '',
       [`git rev-list --max-parents=0 HEAD`]: rootHash,
       [`git log ${rootHash}..HEAD --format="${GIT_LOG_FORMAT}"`]: SAMPLE_GIT_LOG,
     });
