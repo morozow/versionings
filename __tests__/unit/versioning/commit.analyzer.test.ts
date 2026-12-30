@@ -51,6 +51,21 @@ const HASH_D = 'dddd' + '0'.repeat(36);
 // ── findLastVersionTag ──────────────────────────────────────────────────────
 
 describe('findLastVersionTag', () => {
+  test('uses --sort=-version:refname (not refSort) in git tag command', async () => {
+    // Regression for issue #36: git rejects `--sort=-version:refSort` with exit 128.
+    // The correct Git sort key is `--sort=-version:refname`.
+    let capturedCmd = '';
+    const executor: Executor = {
+      run(cmd: string) {
+        capturedCmd = cmd;
+        return Promise.resolve(ok('v2.0.0'));
+      },
+    };
+    await findLastVersionTag(executor);
+    expect(capturedCmd).toContain('--sort=-version:refname');
+    expect(capturedCmd).not.toContain('refSort');
+  });
+
   test('returns first tag when version tags exist', async () => {
     const executor = createMockExecutor({
       'git tag --list': ok('v2.0.0\nv1.1.0\nv1.0.0'),
